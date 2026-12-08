@@ -283,3 +283,38 @@ Content-Type: application/json
     "print_day": 30
   }
 }
+
+###
+
+# 7. Open a night handoff for three dossiers across two editors (two slots each).
+# Expected HTTP 200; the response carries both schedules, their costs and one receipt.
+POST {{base}}/v1/actions/open-night-handoff
+Content-Type: application/json
+
+{
+  "shift": "night-2026-12-08",
+  "shelf": "reading-room",
+  "librarian": "night-librarian",
+  "channel": "regional-print",
+  "dossiers": [
+    "counter-question-12",
+    "dossier-two",
+    "dossier-metro"
+  ],
+  "editors": [
+    "harbor-editor",
+    "local-editor"
+  ]
+}
+
+###
+
+# 8. Recheck the binding arrangement after permission or evidence changes.
+# Expected HTTP 200; `valid` is false with structured reasons once an arrangement is stale.
+POST {{base}}/v1/actions/inspect-night-handoff
+Content-Type: application/json
+
+{
+  "shift": "night-2026-12-08",
+  "shelf": "reading-room"
+}

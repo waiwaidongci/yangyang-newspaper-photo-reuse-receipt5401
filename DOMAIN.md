@@ -15,6 +15,7 @@
 | `check-photo-reuse-placement` | 按 `words`、`negative`、`journal`、`edition`、`page`、`placement`、`print_day` 检索当前证据并返回原文 |
 | `open-photo-placement-file`、`refine-evidence-question` | 保存首次问题，并按当前回合号提交追问 |
 | `prepare-evidence-copy`、`issue-evidence-copy` | 基于可交付回合生成摘要，签发前重新校对证明 |
+| `open-night-handoff`、`inspect-night-handoff` | 把整班检索卷宗按两份排班一次性交接，重检权限与资料变化 |
 
 资料架中的版次以已发布指针为准，同一草案保留当时的底稿与逐条验收结果。更正草案只替换或撤下指定来源，正常材料随版次继承。标题、原文和结构化条件进带权倒排，候选按业务匹配度、词项分值和来源编号排序。公开引文返回文档版本和读者的引用指印。任何新发布或权限纪元变化都会使旧版证明失效。
 
@@ -32,3 +33,16 @@
 - 署名多源意见不一致时保留原文供编辑核对。
 - 纪念印刷渠道要求编辑复核。
 - 新版权资料发布后旧接收凭证不能再签发。
+
+## 夜班交接
+
+馆员用 `open-night-handoff` 一次性提交一个班次标识、交付渠道、检索卷宗清单和候选编辑。每个卷宗要么整体交给一名编辑，要么整份拒绝，绝不拆给两人。回执对每个被接手的卷宗给出唯一接手编辑和带文档版本、修订摘要与引用指印的引文。
+
+每位编辑当期固定两个名额。服务同时计算并保留两份排班及其代价，再选择拒绝最少、交付最多的一份作为生效安排：
+
+- `knowledge_first` 优先用最早离岗的熟手（懂旧码头但两小时后离岗）。代价是名额之外的卷宗无人接手，记为 `no_editor_capacity`。
+- `coverage_first` 优先用留岗最久的通才（能守完备但只熟地方版）。代价是其当期 scope 之外的引文拒绝交付，记为 `outside_current_scope`；档案不可用或不可出证时分别记为 `editor_unavailable`、`citation_not_deliverable`。
+
+接手以候选编辑自己的当期读者档案重新出证。档案被撤销、到期或缺少渠道时拒绝交付；引文 scope 不在该编辑权限内也拒绝交付。`inspect-night-handoff` 按生效排班逐条复检：权限变化给出 `profile_unavailable` 或 `outside_current_scope`，资料换版或引文修订摘要变化给出 `evidence_changed`，指印变化给出 `citation_changed`。被拒绝的卷宗从未交接，不会被计为失效。
+
+同一班次标识重试 `open-night-handoff` 直接返回已存回执，不新增第二张回执，也不改换任何卷宗的去向；用同一班次标识提交不同馆员、渠道或资料架则返回 409 冲突。资料或权限变化只会让既有安排在复检时失效，不会自动改派。
